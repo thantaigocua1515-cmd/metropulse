@@ -11,6 +11,15 @@ const { CONFIG, SPRITES, SKIN_SPRITES, IsoRenderer, makeWorld, makeBuilding, Cit
 );
 const renderer = Object.create(IsoRenderer.prototype);
 
+function assertSpriteCell(file, meta) {
+  const data = fs.readFileSync(file);
+  assert.equal(data.toString("ascii", 0, 4), "RIFF", file);
+  assert.equal(data.toString("ascii", 8, 16), "WEBPVP8X", file);
+  assert.ok(data[20] & 0x10, file);
+  assert.equal(data.readUIntLE(24, 3) + 1, Math.round(meta.w * 3), file);
+  assert.equal(data.readUIntLE(27, 3) + 1, Math.round(meta.h * 3), file);
+}
+
 test("graphics tiers limit backing pixels and idle animations without changing the view", () => {
   const r=Object.assign(Object.create(IsoRenderer.prototype),{
     canvas:{getBoundingClientRect:()=>({width:390,height:844,left:0,top:0})},
@@ -58,6 +67,10 @@ test("every catalog building has four sprite frames at each level and a thumbnai
     if (id !== "road") {
       assert.equal(meta.tops.length, CONFIG.maxLevel, id);
       assert.ok(meta.tops.every(angles => angles.length === 4 && angles.every(h => h > 0)), id);
+      for (const [index, frame] of frames.entries()) for (let rot = 0; rot < 4; rot++) {
+        assertSpriteCell(path.join(root, "img/bld", id, frame + "_" + rot + ".webp"),
+          index < CONFIG.legacyMaxLevel ? meta : meta.late);
+      }
     }
   }
 });
@@ -119,7 +132,12 @@ test("each skin covers every building level and facing and fits the same single 
     assert.ok(fs.existsSync(path.join(root,"img/skins",pack,"badge.webp")));
     assert.deepEqual(Object.keys(buildings).sort(),Object.keys(SPRITES).filter(id=>id!=="road").sort());
     for(const [id,meta] of Object.entries(buildings)){
-      assert.deepEqual(fs.readdirSync(path.join(root,"img/skins",pack,id)).sort(),fs.readdirSync(path.join(root,"img/bld",id)).sort());
+      const directory = path.join(root,"img/skins",pack,id);
+      const files = fs.readdirSync(directory).sort();
+      assert.deepEqual(files,fs.readdirSync(path.join(root,"img/bld",id)).sort());
+      for (const file of files) if (file !== "thumb.webp") {
+        assertSpriteCell(path.join(directory, file), Number(file.slice(0, 2)) <= CONFIG.legacyMaxLevel ? meta : meta.late);
+      }
       assert.ok(meta.ax<=CONFIG.tileW/2&&meta.w-meta.ax<=CONFIG.tileW/2&&meta.h-meta.ay<=CONFIG.tileH/2+1);
       assert.equal(meta.tops.length,CONFIG.maxLevel);
       assert.ok(meta.tops.every((row,i)=>row.length===4&&row.every(top=>top>0&&top<=(i<CONFIG.legacyMaxLevel?meta:meta.late).ay)),id);

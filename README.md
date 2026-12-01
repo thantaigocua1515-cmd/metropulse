@@ -1,6 +1,6 @@
 # MetroPulse · Nhịp Đập Đô Thị
 
-Game xây dựng thành phố isometric 2.5D vẽ bằng Canvas thuần (âm thanh tổng hợp bằng Web Audio; ảnh gồm bộ chân dung nhân vật trong `public/img/npc` và sprite 3D của 12 công trình trong `public/img/bld`, sinh bằng `tools/build-sprites.py`), kèm backend Express + MongoDB.
+Game xây dựng thành phố isometric 2.5D vẽ bằng Canvas thuần (âm thanh tổng hợp bằng Web Audio; chân dung nhân vật trong `public/img/npc`, sprite công trình trong `public/img/bld` và `public/img/skins`), kèm backend Express + MongoDB.
 
 ## Chạy cục bộ
 
@@ -21,3 +21,4 @@ Không có `MONGODB_URI`, trò chơi vẫn chạy và lưu trên trình duyệt;
 - `api/index.js`, `vercel.json` — điểm vào khi deploy lên Vercel (đặt `MONGODB_URI` trong Environment Variables)
 - `legacy/index.single.html` — bản một file ban đầu
 - `docs/DESIGN.md` — ghi chú thiết kế
+- `docs/BLENDER-SPRITES.md` — dựng lại và kiểm tra bộ sprite công trình
